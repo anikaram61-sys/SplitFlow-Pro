@@ -4,693 +4,346 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SplitFlow Pro | مقسم المصاريف الذكي</title>
-  <script src="https://tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: { fontFamily: { sans: ['Cairo', 'Inter', 'sans-serif'] } } }
-    }
-  </script>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script crossorigin src="https://unpkg.com"></script>
-  <script crossorigin src="https://unpkg.com"></script>
-  <script src="https://unpkg.com"></script>
   <style>
-    body { font-family: 'Cairo', 'Inter', sans-serif; }
-    @media print { .no-print { display: none !important; } body { background: white !important; color: black !important; } }
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --primary: #4f46e5; --primary-hover: #4338ca;
+      --emerald: #10b981; --rose: #ef4444; --input-bg: #f1f5f9;
+    }
+    html.dark {
+      --bg: #020617; --card: #0f172a; --text: #f8fafc; --muted: #94a3b8;
+      --border: #1e293b; --primary: #6366f1; --primary-hover: #4f46e5;
+      --emerald: #34d399; --rose: #f87171; --input-bg: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; line-height: 1.5; }
+    .container { max-width: 1050px; margin: 0 auto; padding: 16px; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .header-inner { max-width: 1050px; margin: 0 auto; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .logo-box { display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #4f46e5, #10b981); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    button, select, input { font-size: 14px; border-radius: 10px; border: 1px solid var(--border); padding: 8px 14px; background: var(--input-bg); color: var(--text); outline: none; }
+    button { cursor: pointer; font-weight: 700; border: none; transition: 0.15s; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: #059669; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(239,68,68,0.12); color: var(--rose); }
+    .pill { padding: 6px 12px; border-radius: 999px; background: var(--input-bg); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+    .avatar { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { background: transparent; color: var(--muted); }
+    .tab-btn.active { background: var(--text); color: var(--card); }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: rgba(79,70,229,0.12); color: var(--primary); font-weight: 700; }
+    .text-green { color: var(--emerald); font-weight: 800; }
+    .text-red { color: var(--rose); font-weight: 800; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 18px; max-width: 500px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
+    .form-group input, .form-group select { width: 100%; }
+    .bar-bg { width: 100%; height: 10px; background: var(--input-bg); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #059669; color: #fff; padding: 10px 22px; border-radius: 99px; font-weight: 700; font-size: 14px; display: none; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    @media print { .no-print { display: none !important; } }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
-  <div id="root"></div>
+<body>
+  <div id="toast" class="toast"></div>
 
-  <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
+  <header class="no-print">
+    <div class="header-inner">
+      <div class="logo-box">
+        <div class="logo-icon">SF</div>
+        <div>
+          <strong style="font-size:18px;">SplitFlow Pro</strong>
+          <div class="muted" id="t-tagline">تقسيم المصاريف وتسوية الديون بذكاء</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn-outline" onclick="toggleLang()" id="lang-btn">English</button>
+        <button class="btn-outline" onclick="toggleTheme()" id="theme-btn">🌙</button>
+        <button class="btn-outline" onclick="resetSample()" id="t-reset">بيانات تجريبية</button>
+      </div>
+    </div>
+  </header>
 
-    const TRANSLATIONS = {
+  <div class="container">
+    <div class="card no-print">
+      <div class="row">
+        <div class="row" id="groups-list"></div>
+        <div class="row">
+          <button class="btn-outline" onclick="openGroupModal()" id="t-new-group">+ مجموعة جديدة</button>
+          <select id="currency-select" onchange="changeCurrency(this.value)"></select>
+          <button class="btn-danger" id="delete-group-btn" onclick="deleteActiveGroup()">🗑️</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div class="row" style="margin-bottom:10px;">
+        <strong id="t-participants-title">المشاركون</strong>
+        <form onsubmit="addParticipant(event)" class="row">
+          <input type="text" id="new-participant-input" placeholder="اسم المشارك..." required />
+          <button type="submit" class="btn-emerald" id="t-add-person">+ إضافة</button>
+        </form>
+      </div>
+      <div class="row" style="justify-content:flex-start;" id="participants-list"></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" style="margin:0;">
+        <div class="muted" id="t-total-spent">إجمالي المصاريف</div>
+        <div style="font-size:24px;font-weight:800;color:var(--primary);" id="kpi-total">0.00</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div class="muted" id="t-avg-person">متوسط الفرد</div>
+        <div style="font-size:24px;font-weight:800;color:var(--emerald);" id="kpi-avg">0.00</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div class="muted" id="t-tx-count">عدد العمليات</div>
+        <div style="font-size:24px;font-weight:800;" id="kpi-count">0</div>
+      </div>
+    </div>
+
+    <div class="tabs no-print" style="justify-content:space-between;align-items:center;">
+      <div class="row">
+        <button class="tab-btn active" id="tab-expenses" onclick="switchTab('expenses')">المصاريف</button>
+        <button class="tab-btn" id="tab-balances" onclick="switchTab('balances')">الأرصدة والتسويات</button>
+        <button class="tab-btn" id="tab-analytics" onclick="switchTab('analytics')">التحليلات والتصدير</button>
+      </div>
+      <button class="btn-primary" onclick="openExpenseModal()" id="t-add-expense">+ إضافة مصروف</button>
+    </div>
+
+    <div id="view-container"></div>
+  </div>
+
+  <div class="modal-backdrop" id="group-modal">
+    <div class="modal">
+      <h3 style="margin-bottom:14px;" id="t-modal-group-title">مجموعة جديدة</h3>
+      <form onsubmit="createGroup(event)">
+        <div class="form-group">
+          <label id="t-group-name-lbl">اسم المجموعة</label>
+          <input type="text" id="group-name-input" required />
+        </div>
+        <div class="form-group">
+          <label id="t-group-curr-lbl">العملة</label>
+          <select id="group-curr-select"></select>
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button type="button" class="btn-outline" onclick="closeModal('group-modal')" id="t-cancel-1">إلغاء</button>
+          <button type="submit" class="btn-primary" id="t-save-1">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="expense-modal">
+    <div class="modal">
+      <h3 style="margin-bottom:14px;" id="t-modal-exp-title">إضافة مصروف</h3>
+      <form onsubmit="saveExpense(event)">
+        <input type="hidden" id="exp-id" />
+        <div class="grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label id="t-exp-title-lbl">عنوان المصروف</label>
+            <input type="text" id="exp-title" required />
+          </div>
+          <div class="form-group">
+            <label id="t-exp-amt-lbl">المبلغ</label>
+            <input type="number" step="0.01" min="0.01" id="exp-amount" oninput="renderSplitInputs()" required />
+          </div>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label id="t-exp-cat-lbl">الفئة</label>
+            <select id="exp-category"></select>
+          </div>
+          <div class="form-group">
+            <label id="t-exp-date-lbl">التاريخ</label>
+            <input type="date" id="exp-date" />
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px;margin-bottom:12px;">
+          <div class="row" style="margin-bottom:8px;">
+            <strong style="font-size:13px;" id="t-paid-by-lbl">من دفع؟</strong>
+            <button type="button" class="btn-outline" style="font-size:12px;padding:4px 8px;" onclick="toggleMultiPayer()" id="payer-mode-btn">أكثر من دافع</button>
+          </div>
+          <div id="payer-inputs"></div>
+        </div>
+
+        <div class="card" style="padding:12px;margin-bottom:12px;">
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;" id="t-split-mode-lbl">طريقة التقسيم</label>
+          <div class="row" style="margin-bottom:10px;" id="split-mode-buttons"></div>
+          <div id="split-inputs"></div>
+          <div id="split-validation" style="font-size:12px;font-weight:700;margin-top:6px;"></div>
+        </div>
+
+        <div class="form-group">
+          <label id="t-notes-lbl">ملاحظات (اختياري)</label>
+          <input type="text" id="exp-notes" />
+        </div>
+
+        <div class="row" style="justify-content:flex-end;">
+          <button type="button" class="btn-outline" onclick="closeModal('expense-modal')" id="t-cancel-2">إلغاء</button>
+          <button type="submit" class="btn-primary" id="t-save-2">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCIES = ['USD', 'EUR', 'GBP', 'SAR', 'AED', 'SYP', 'TRY', 'EGP', 'JOD', 'KWD'];
+    const AVATAR_COLORS = ['#4f46e5', '#059669', '#d97706', '#e11d48', '#0891b2', '#7c3aed'];
+
+    const I18N = {
       ar: {
-        appName: 'SplitFlow Pro', tagline: 'تقسيم المصاريف وتسوية الديون بذكاء',
-        newGroup: 'مجموعة جديدة', groupName: 'اسم المجموعة', currency: 'العملة',
-        participants: 'المشاركون', addParticipant: 'إضافة', participantName: 'اسم المشارك...',
-        expenses: 'المصاريف', addExpense: 'إضافة مصروف', editExpense: 'تعديل المصروف',
-        balances: 'الأرصدة والتسويات', analytics: 'التحليلات والتصدير',
-        totalSpent: 'إجمالي المصاريف', perPersonAvg: 'متوسط الفرد', expenseCount: 'العمليات',
-        title: 'عنوان المصروف', amount: 'المبلغ', category: 'الفئة', date: 'التاريخ',
-        notes: 'ملاحظات (اختياري)', paidBy: 'من دفع؟', singlePayer: 'دافع واحد', multiPayer: 'أكثر من دافع',
-        splitMethod: 'طريقة التقسيم', equal: 'بالتساوي', exact: 'مبالغ محددة', percentage: 'نسب (%)', shares: 'حصص',
-        save: 'حفظ', cancel: 'إلغاء', delete: 'حذف', confirmDelete: 'هل أنت متأكد من الحذف؟',
+        tagline: 'تقسيم المصاريف وتسوية الديون بذكاء', reset: 'بيانات تجريبية', newGroup: '+ مجموعة جديدة',
+        participants: 'المشاركون', addPerson: '+ إضافة', personPlaceholder: 'اسم المشارك...',
+        totalSpent: 'إجمالي المصاريف', avgPerson: 'متوسط الفرد', txCount: 'عدد العمليات',
+        expenses: 'المصاريف', balances: 'الأرصدة والتسويات', analytics: 'التحليلات والتصدير',
+        addExpense: '+ إضافة مصروف', editExpense: 'تعديل المصروف', groupName: 'اسم المجموعة',
+        currency: 'العملة', save: 'حفظ', cancel: 'إلغاء', title: 'عنوان المصروف', amount: 'المبلغ',
+        category: 'الفئة', date: 'التاريخ', paidBy: 'من دفع؟', singlePayer: 'دافع واحد',
+        multiPayer: 'أكثر من دافع', splitMethod: 'طريقة التقسيم', notes: 'ملاحظات (اختياري)',
+        equal: 'بالتساوي', exact: 'مبالغ محددة', percentage: 'نسب (%)', shares: 'حصص',
         netBalances: 'صافي الأرصدة', paid: 'دفع', share: 'حصته',
         whoPaysWhom: 'خطة التسوية الذكية (أقل عدد تحويلات)', markSettled: 'تسجيل كمدفوع',
         settledHistory: 'سجل التسويات المكتملة', allSettled: 'جميع الحسابات مسوّاة بالكامل! 🎉',
-        copySummary: 'نسخ ملخص واتساب', exportJson: 'نسخة احتياطية (JSON)',
-        importJson: 'استيراد (JSON)', exportCsv: 'تصدير (CSV)', printPdf: 'طباعة / PDF',
-        resetSample: 'بيانات تجريبية', remaining: 'المتبقي', totalPercent: 'المجموع',
-        categories: { food: 'طعام', transport: 'مواصلات', stay: 'إقامة', bills: 'فواتير', entertainment: 'ترفيه', other: 'أخرى' },
-        toasts: { copied: 'تم النسخ للحافظة!', saved: 'تم الحفظ', settled: 'تمت التسوية', deleted: 'تم الحذف', imported: 'تم الاستيراد', invalidFile: 'ملف غير صالح' },
-        noExpenses: 'لا توجد مصاريف مسجلة بعد.'
+        copySummary: '📋 نسخ ملخص واتساب', exportCsv: '📊 تصدير Excel (CSV)',
+        exportJson: '💾 نسخة احتياطية (JSON)', importJson: '📂 استيراد بيانات',
+        printPdf: '🖨️ طباعة / حفظ PDF', noExpenses: 'لا توجد مصاريف مسجلة في هذه المجموعة بعد.',
+        confirmDelete: 'هل أنت متأكد من الحذف؟', remaining: 'المتبقي', totalPct: 'المجموع',
+        copied: 'تم نسخ الملخص للحافظة!', saved: 'تم الحفظ بنجاح', settled: 'تم تسجيل التسوية',
+        categories: { food: 'طعام ومطاعم', transport: 'مواصلات', stay: 'إقامة وفنادق', bills: 'فواتير', entertainment: 'ترفيه', other: 'أخرى' }
       },
       en: {
-        appName: 'SplitFlow Pro', tagline: 'Smart Expense Splitter & Group Balance',
-        newGroup: 'New Group', groupName: 'Group Name', currency: 'Currency',
-        participants: 'Participants', addParticipant: 'Add', participantName: 'Participant name...',
-        expenses: 'Expenses', addExpense: 'Add Expense', editExpense: 'Edit Expense',
-        balances: 'Balances & Settle', analytics: 'Analytics & Export',
-        totalSpent: 'Total Spent', perPersonAvg: 'Per Person', expenseCount: 'Transactions',
-        title: 'Expense Title', amount: 'Amount', category: 'Category', date: 'Date',
-        notes: 'Notes (optional)', paidBy: 'Paid By', singlePayer: 'Single Payer', multiPayer: 'Multiple Payers',
-        splitMethod: 'Split Method', equal: 'Equal', exact: 'Exact', percentage: 'Percent (%)', shares: 'Shares',
-        save: 'Save', cancel: 'Cancel', delete: 'Delete', confirmDelete: 'Are you sure?',
+        tagline: 'Smart Expense Splitter & Group Balance', reset: 'Sample Data', newGroup: '+ New Group',
+        participants: 'Participants', addPerson: '+ Add', personPlaceholder: 'Participant name...',
+        totalSpent: 'Total Spent', avgPerson: 'Per Person Avg', txCount: 'Transactions',
+        expenses: 'Expenses', balances: 'Balances & Settle', analytics: 'Analytics & Export',
+        addExpense: '+ Add Expense', editExpense: 'Edit Expense', groupName: 'Group Name',
+        currency: 'Currency', save: 'Save', cancel: 'Cancel', title: 'Expense Title', amount: 'Amount',
+        category: 'Category', date: 'Date', paidBy: 'Paid By', singlePayer: 'Single Payer',
+        multiPayer: 'Multiple Payers', splitMethod: 'Split Method', notes: 'Notes (optional)',
+        equal: 'Equal', exact: 'Exact', percentage: 'Percent (%)', shares: 'Shares',
         netBalances: 'Net Balances', paid: 'Paid', share: 'Share',
-        whoPaysWhom: 'Smart Settlement Plan', markSettled: 'Mark Settled',
+        whoPaysWhom: 'Smart Settlement Plan (Min Transfers)', markSettled: 'Mark Settled',
         settledHistory: 'Completed Settlements', allSettled: 'Everyone is settled up! 🎉',
-        copySummary: 'Copy WhatsApp Summary', exportJson: 'Export JSON',
-        importJson: 'Import JSON', exportCsv: 'Export CSV', printPdf: 'Print / PDF',
-        resetSample: 'Load Sample', remaining: 'Remaining', totalPercent: 'Total',
-        categories: { food: 'Food', transport: 'Transport', stay: 'Stay', bills: 'Bills', entertainment: 'Entertainment', other: 'Other' },
-        toasts: { copied: 'Copied to clipboard!', saved: 'Saved', settled: 'Settled', deleted: 'Deleted', imported: 'Imported', invalidFile: 'Invalid file' },
-        noExpenses: 'No expenses recorded yet.'
+        copySummary: '📋 Copy WhatsApp Summary', exportCsv: '📊 Export CSV',
+        exportJson: '💾 Backup JSON', importJson: '📂 Import JSON',
+        printPdf: '🖨️ Print / Save PDF', noExpenses: 'No expenses recorded in this group yet.',
+        confirmDelete: 'Are you sure you want to delete?', remaining: 'Remaining', totalPct: 'Total',
+        copied: 'Summary copied to clipboard!', saved: 'Saved successfully', settled: 'Settlement recorded',
+        categories: { food: 'Food & Dining', transport: 'Transport', stay: 'Accommodation', bills: 'Bills', entertainment: 'Entertainment', other: 'Other' }
       }
     };
 
-    const CURRENCIES = ['USD', 'EUR', 'GBP', 'SAR', 'AED', 'SYP', 'TRY', 'EGP', 'JOD', 'KWD'];
-    const COLORS = ['bg-indigo-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'bg-cyan-500', 'bg-purple-500'];
+    let state = {
+      lang: localStorage.getItem('sf_lang') || 'ar',
+      dark: localStorage.getItem('sf_theme') === 'dark',
+      tab: 'expenses',
+      groups: [],
+      activeGroupId: '',
+      isMultiPayer: false,
+      splitMode: 'equal'
+    };
 
-    const createSampleData = () => [{
-      id: 'grp-1', name: 'رحلة نهاية الأسبوع | Weekend Trip', currency: 'USD',
-      participants: [
-        { id: 'p1', name: 'أحمد', color: 'bg-indigo-500' },
-        { id: 'p2', name: 'سارة', color: 'bg-emerald-500' },
-        { id: 'p3', name: 'كريم', color: 'bg-amber-500' },
-        { id: 'p4', name: 'ليلى', color: 'bg-rose-500' }
-      ],
-      expenses: [
-        { id: 'e1', title: 'حجز الشاليه', amount: 400, paidBy: { p1: 400 }, splitMode: 'equal', splits: {}, includedIds: ['p1', 'p2', 'p3', 'p4'], category: 'stay', date: new Date().toISOString().split('T')[0], notes: 'ليلتان' },
-        { id: 'e2', title: 'عشاء مشاوي', amount: 120, paidBy: { p2: 120 }, splitMode: 'shares', splits: { p1: 2, p2: 1, p3: 2, p4: 1 }, includedIds: ['p1', 'p2', 'p3', 'p4'], category: 'food', date: new Date().toISOString().split('T')[0] },
-        { id: 'e3', title: 'وقود السيارة', amount: 60, paidBy: { p3: 60 }, splitMode: 'equal', splits: {}, includedIds: ['p1', 'p2', 'p3', 'p4'], category: 'transport', date: new Date().toISOString().split('T')[0] }
-      ],
-      settlements: []
-    }];
+    function getSampleGroups() {
+      return [{
+        id: 'grp-1',
+        name: 'رحلة نهاية الأسبوع | Weekend Trip',
+        currency: 'USD',
+        participants: [
+          { id: 'p1', name: 'أحمد', color: AVATAR_COLORS[0] },
+          { id: 'p2', name: 'سارة', color: AVATAR_COLORS[1] },
+          { id: 'p3', name: 'كريم', color: AVATAR_COLORS[2] },
+          { id: 'p4', name: 'ليلى', color: AVATAR_COLORS[3] }
+        ],
+        expenses: [
+          { id: 'e1', title: 'حجز الشاليه', amount: 400, paidBy: { p1: 400 }, splitMode: 'equal', splits: {}, includedIds: ['p1', 'p2', 'p3', 'p4'], category: 'stay', date: new Date().toISOString().split('T')[0], notes: 'ليلتان' },
+          { id: 'e2', title: 'عشاء مشاوي', amount: 120, paidBy: { p2: 120 }, splitMode: 'shares', splits: { p1: 2, p2: 1, p3: 2, p4: 1 }, includedIds: ['p1', 'p2', 'p3', 'p4'], category: 'food', date: new Date().toISOString().split('T')[0], notes: '' },
+          { id: 'e3', title: 'وقود السيارة', amount: 60, paidBy: { p3: 60 }, splitMode: 'equal', splits: {}, includedIds: ['p1', 'p2', 'p3', 'p4'], category: 'transport', date: new Date().toISOString().split('T')[0], notes: '' }
+        ],
+        settlements: []
+      }];
+    }
 
-    function getExpenseShares(exp) {
-      const shares = {};
-      const active = exp.includedIds || [];
-      if (!active.length) return shares;
-      if (exp.splitMode === 'equal') {
-        active.forEach(id => shares[id] = exp.amount / active.length);
-      } else if (exp.splitMode === 'exact') {
-        active.forEach(id => shares[id] = Number(exp.splits[id] || 0));
-      } else if (exp.splitMode === 'percentage') {
-        active.forEach(id => shares[id] = (exp.amount * Number(exp.splits[id] || 0)) / 100);
-      } else if (exp.splitMode === 'shares') {
-        const total = active.reduce((s, id) => s + Number(exp.splits[id] || 0), 0);
-        if (total > 0) active.forEach(id => shares[id] = (exp.amount * Number(exp.splits[id] || 0)) / total);
+    function init() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('sf_groups'));
+        state.groups = (Array.isArray(saved) && saved.length > 0) ? saved : getSampleGroups();
+      } catch {
+        state.groups = getSampleGroups();
       }
-      return shares;
+      state.activeGroupId = state.groups[0].id;
+      applyThemeAndLang();
+      renderAll();
     }
 
-    function calculateSimplifiedDebts(netMap) {
-      const debtors = [], creditors = [];
-      Object.entries(netMap).forEach(([id, net]) => {
-        if (net < -0.01) debtors.push({ id, amount: Math.abs(net) });
-        else if (net > 0.01) creditors.push({ id, amount: net });
-      });
-      debtors.sort((a, b) => b.amount - a.amount);
-      creditors.sort((a, b) => b.amount - a.amount);
-      const transfers = [];
-      let i = 0, j = 0;
-      while (i < debtors.length && j < creditors.length) {
-        const amt = Math.min(debtors[i].amount, creditors[j].amount);
-        if (amt > 0.01) transfers.push({ fromId: debtors[i].id, toId: creditors[j].id, amount: Number(amt.toFixed(2)) });
-        debtors[i].amount -= amt;
-        creditors[j].amount -= amt;
-        if (debtors[i].amount < 0.01) i++;
-        if (creditors[j].amount < 0.01) j++;
-      }
-      return transfers;
+    function saveState() {
+      localStorage.setItem('sf_groups', JSON.stringify(state.groups));
+      localStorage.setItem('sf_lang', state.lang);
+      localStorage.setItem('sf_theme', state.dark ? 'dark' : 'light');
     }
 
-    function App() {
-      const [lang, setLang] = useState(() => localStorage.getItem('sf_lang') || 'ar');
-      const [darkMode, setDarkMode] = useState(() => localStorage.getItem('sf_theme') === 'dark');
-      const [groups, setGroups] = useState(() => {
-        try {
-          const saved = JSON.parse(localStorage.getItem('sf_groups'));
-          if (Array.isArray(saved) && saved.length > 0) return saved;
-        } catch {}
-        return createSampleData();
-      });
-      const [activeGroupId, setActiveGroupId] = useState(() => groups[0]?.id || '');
-      const [activeTab, setActiveTab] = useState('expenses');
-      const [toast, setToast] = useState(null);
-      const [showGroupModal, setShowGroupModal] = useState(false);
-      const [newGroupName, setNewGroupName] = useState('');
-      const [newGroupCurrency, setNewGroupCurrency] = useState('USD');
-      const [newParticipantName, setNewParticipantName] = useState('');
-      const [showExpenseModal, setShowExpenseModal] = useState(false);
-      const [editingExpense, setEditingExpense] = useState(null);
-
-      const t = TRANSLATIONS[lang];
-
-      useEffect(() => {
-        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-        document.documentElement.lang = lang;
-        localStorage.setItem('sf_lang', lang);
-      }, [lang]);
-
-      useEffect(() => {
-        document.documentElement.classList.toggle('dark', darkMode);
-        localStorage.setItem('sf_theme', darkMode ? 'dark' : 'light');
-      }, [darkMode]);
-
-      useEffect(() => {
-        localStorage.setItem('sf_groups', JSON.stringify(groups));
-        if (!groups.find(g => g.id === activeGroupId) && groups.length > 0) setActiveGroupId(groups[0].id);
-      }, [groups]);
-
-      const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 2500); };
-      const activeGroup = useMemo(() => groups.find(g => g.id === activeGroupId) || groups[0], [groups, activeGroupId]);
-
-      const stats = useMemo(() => {
-        if (!activeGroup) return null;
-        const paidMap = {}, shareMap = {}, netMap = {};
-        const categoryTotals = { food: 0, transport: 0, stay: 0, bills: 0, entertainment: 0, other: 0 };
-        activeGroup.participants.forEach(p => { paidMap[p.id] = 0; shareMap[p.id] = 0; netMap[p.id] = 0; });
-        let totalSpent = 0;
-
-        activeGroup.expenses.forEach(exp => {
-          totalSpent += exp.amount;
-          categoryTotals[exp.category] = (categoryTotals[exp.category] || 0) + exp.amount;
-          Object.entries(exp.paidBy).forEach(([pid, amt]) => { if (paidMap[pid] !== undefined) paidMap[pid] += Number(amt); });
-          Object.entries(getExpenseShares(exp)).forEach(([pid, amt]) => { if (shareMap[pid] !== undefined) shareMap[pid] += Number(amt); });
-        });
-
-        activeGroup.participants.forEach(p => { netMap[p.id] = paidMap[p.id] - shareMap[p.id]; });
-        activeGroup.settlements.forEach(s => {
-          if (netMap[s.fromId] !== undefined) netMap[s.fromId] += s.amount;
-          if (netMap[s.toId] !== undefined) netMap[s.toId] -= s.amount;
-        });
-
-        return { totalSpent, paidMap, shareMap, netMap, categoryTotals, simplifiedTransfers: calculateSimplifiedDebts(netMap) };
-      }, [activeGroup]);
-
-      const handleCreateGroup = (e) => {
-        e.preventDefault();
-        if (!newGroupName.trim()) return;
-        const created = {
-          id: 'grp-' + Date.now(), name: newGroupName.trim(), currency: newGroupCurrency,
-          participants: [
-            { id: 'p-' + Date.now() + '1', name: lang === 'ar' ? 'أنا' : 'Me', color: COLORS[0] },
-            { id: 'p-' + Date.now() + '2', name: lang === 'ar' ? 'صديق' : 'Friend', color: COLORS[1] }
-          ],
-          expenses: [], settlements: []
-        };
-        setGroups(prev => [...prev, created]);
-        setActiveGroupId(created.id);
-        setNewGroupName('');
-        setShowGroupModal(false);
-        showToast(t.toasts.saved);
-      };
-
-      const handleAddParticipant = (e) => {
-        e.preventDefault();
-        if (!newParticipantName.trim()) return;
-        const newP = { id: 'p-' + Date.now(), name: newParticipantName.trim(), color: COLORS[activeGroup.participants.length % COLORS.length] };
-        setGroups(prev => prev.map(g => g.id === activeGroup.id ? { ...g, participants: [...g.participants, newP] } : g));
-        setNewParticipantName('');
-        showToast(t.toasts.saved);
-      };
-
-      const handleRemoveParticipant = (pid) => {
-        if (activeGroup.participants.length <= 1) return;
-        if (activeGroup.expenses.some(e => (e.paidBy[pid] > 0) || e.includedIds.includes(pid))) {
-          alert(lang === 'ar' ? 'المشارك مرتبط بمصاريف حالية.' : 'Participant is used in expenses.');
-          return;
-        }
-        setGroups(prev => prev.map(g => g.id === activeGroup.id ? { ...g, participants: g.participants.filter(p => p.id !== pid) } : g));
-      };
-
-      const handleSaveExpense = (exp) => {
-        setGroups(prev => prev.map(g => {
-          if (g.id !== activeGroup.id) return g;
-          const exists = g.expenses.some(e => e.id === exp.id);
-          return { ...g, expenses: exists ? g.expenses.map(e => e.id === exp.id ? exp : e) : [exp, ...g.expenses] };
-        }));
-        setShowExpenseModal(false);
-        setEditingExpense(null);
-        showToast(t.toasts.saved);
-      };
-
-      const handleCopySummary = () => {
-        const getName = id => activeGroup.participants.find(p => p.id === id)?.name || id;
-        const lines = [
-          `📊 *${activeGroup.name}* (${t.appName})`,
-          `💰 ${t.totalSpent}: ${stats.totalSpent.toFixed(2)} ${activeGroup.currency}`, '',
-          `📌 *${t.netBalances}:*`,
-          ...activeGroup.participants.map(p => `• ${p.name}: ${(stats.netMap[p.id] > 0 ? '+' : '') + stats.netMap[p.id].toFixed(2)} ${activeGroup.currency}`), '',
-          `✅ *${t.whoPaysWhom}:*`,
-          ...(stats.simplifiedTransfers.length === 0 ? [t.allSettled] : stats.simplifiedTransfers.map(tr => `• ${getName(tr.fromId)} ➔ ${getName(tr.toId)}: ${tr.amount.toFixed(2)} ${activeGroup.currency}`))
-        ];
-        navigator.clipboard.writeText(lines.join('\n'));
-        showToast(t.toasts.copied);
-      };
-
-      const handleExportJSON = () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }));
-        a.download = `splitflow-backup.json`;
-        a.click();
-      };
-
-      const handleImportJSON = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (Array.isArray(parsed) && parsed[0]?.participants) {
-              setGroups(parsed); setActiveGroupId(parsed[0].id); showToast(t.toasts.imported);
-            } else showToast(t.toasts.invalidFile);
-          } catch { showToast(t.toasts.invalidFile); }
-        };
-        reader.readAsText(file);
-      };
-
-      const handleExportCSV = () => {
-        const rows = [['Date', 'Title', 'Category', 'Amount', 'Currency'], ...activeGroup.expenses.map(e => [e.date, `"${e.title}"`, e.category, e.amount, activeGroup.currency])];
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
-        a.download = `${activeGroup.name}.csv`;
-        a.click();
-      };
-
-      if (!activeGroup || !stats) return null;
-      const getParticipant = id => activeGroup.participants.find(p => p.id === id);
-
-      return (
-        <div className="min-h-screen flex flex-col">
-          {toast && (
-            <div className="fixed bottom-5 inset-x-0 flex justify-center z-50 pointer-events-none px-4">
-              <div className="bg-slate-900 dark:bg-emerald-600 text-white px-5 py-2.5 rounded-full shadow-xl text-sm font-bold">{toast}</div>
-            </div>
-          )}
-
-          <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 no-print">
-            <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-lg">SF</div>
-                <div>
-                  <h1 className="text-lg font-extrabold">{t.appName}</h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">{t.tagline}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800">{lang === 'ar' ? 'English' : 'العربية'}</button>
-                <button onClick={() => setDarkMode(!darkMode)} className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800">{darkMode ? '☀️' : '🌙'}</button>
-                <button onClick={() => { if (confirm(t.confirmDelete)) { const s = createSampleData(); setGroups(s); setActiveGroupId(s[0].id); } }} className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hidden md:inline-flex">{t.resetSample}</button>
-              </div>
-            </div>
-          </header>
-
-          <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 no-print">
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {groups.map(grp => (
-                  <button key={grp.id} onClick={() => setActiveGroupId(grp.id)} className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition ${grp.id === activeGroup.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
-                    {grp.name} ({grp.currency})
-                  </button>
-                ))}
-                <button onClick={() => setShowGroupModal(true)} className="px-3 py-2 rounded-xl text-sm font-bold border-2 border-dashed border-slate-300 dark:border-slate-700 text-slate-500 hover:border-indigo-500">+ {t.newGroup}</button>
-              </div>
-              <div className="flex items-center gap-2">
-                <select value={activeGroup.currency} onChange={e => setGroups(prev => prev.map(g => g.id === activeGroup.id ? { ...g, currency: e.target.value } : g))} className="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800">
-                  {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-                {groups.length > 1 && <button onClick={() => confirm(t.confirmDelete) && setGroups(prev => prev.filter(g => g.id !== activeGroup.id))} className="p-2 text-rose-500 rounded-xl">🗑️</button>}
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 no-print">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <h2 className="text-sm font-bold text-slate-500">{t.participants} ({activeGroup.participants.length})</h2>
-                <form onSubmit={handleAddParticipant} className="flex gap-2">
-                  <input type="text" value={newParticipantName} onChange={e => setNewParticipantName(e.target.value)} placeholder={t.participantName} className="px-3 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
-                  <button type="submit" className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">+ {t.addParticipant}</button>
-                </form>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {activeGroup.participants.map(p => (
-                  <div key={p.id} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
-                    <span className={`w-6 h-6 rounded-full ${p.color} text-white text-xs font-bold flex items-center justify-center`}>{p.name.charAt(0)}</span>
-                    <span className="text-sm font-semibold">{p.name}</span>
-                    {activeGroup.participants.length > 1 && <button onClick={() => handleRemoveParticipant(p.id)} className="text-slate-400 hover:text-rose-500 text-xs font-bold px-1">×</button>}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <p className="text-xs font-bold text-slate-500">{t.totalSpent}</p>
-                <p className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">{stats.totalSpent.toFixed(2)} <span className="text-sm">{activeGroup.currency}</span></p>
-              </div>
-              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <p className="text-xs font-bold text-slate-500">{t.perPersonAvg}</p>
-                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{(stats.totalSpent / (activeGroup.participants.length || 1)).toFixed(2)} <span className="text-sm">{activeGroup.currency}</span></p>
-              </div>
-              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <p className="text-xs font-bold text-slate-500">{t.expenseCount}</p>
-                <p className="text-2xl font-extrabold mt-1">{activeGroup.expenses.length}</p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 no-print">
-              <div className="flex gap-2">
-                {['expenses', 'balances', 'analytics'].map(tab => (
-                  <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 rounded-xl text-sm font-bold transition ${activeTab === tab ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'}`}>
-                    {t[tab]}
-                  </button>
-                ))}
-              </div>
-              <button onClick={() => { setEditingExpense(null); setShowExpenseModal(true); }} className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md">+ {t.addExpense}</button>
-            </div>
-
-            {activeTab === 'expenses' && (
-              <div className="space-y-3">
-                {activeGroup.expenses.length === 0 ? (
-                  <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800 text-slate-500">{t.noExpenses}</div>
-                ) : activeGroup.expenses.map(exp => (
-                  <div key={exp.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{t.categories[exp.category]}</span>
-                        <span className="text-xs text-slate-400">{exp.date}</span>
-                        <span className="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{t[exp.splitMode]}</span>
-                      </div>
-                      <h3 className="text-base font-bold">{exp.title}</h3>
-                      <p className="text-xs text-slate-500">{t.paidBy}: <span className="font-semibold text-slate-700 dark:text-slate-200">{Object.entries(exp.paidBy).filter(([_, a]) => a > 0).map(([pid, a]) => `${getParticipant(pid)?.name} (${a})`).join(', ')}</span></p>
-                      {exp.notes && <p className="text-xs text-slate-400 italic">{exp.notes}</p>}
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <div className="text-end">
-                        <p className="text-lg font-extrabold">{exp.amount.toFixed(2)} {activeGroup.currency}</p>
-                        <p className="text-xs text-slate-400">{exp.includedIds.length} {t.participants}</p>
-                      </div>
-                      <div className="flex gap-1 no-print">
-                        <button onClick={() => { setEditingExpense(exp); setShowExpenseModal(true); }} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✏️</button>
-                        <button onClick={() => confirm(t.confirmDelete) && setGroups(prev => prev.map(g => g.id === activeGroup.id ? { ...g, expenses: g.expenses.filter(e => e.id !== exp.id) } : g))} className="p-2 rounded-lg hover:bg-rose-50 text-rose-500">🗑️</button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeTab === 'balances' && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-                  <h3 className="text-base font-extrabold">{t.netBalances}</h3>
-                  <div className="space-y-3">
-                    {activeGroup.participants.map(p => {
-                      const net = stats.netMap[p.id] || 0;
-                      return (
-                        <div key={p.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <span className={`w-9 h-9 rounded-full ${p.color} text-white font-bold flex items-center justify-center`}>{p.name.charAt(0)}</span>
-                            <div>
-                              <p className="font-bold text-sm">{p.name}</p>
-                              <p className="text-xs text-slate-500">{t.paid}: {(stats.paidMap[p.id] || 0).toFixed(2)} | {t.share}: {(stats.shareMap[p.id] || 0).toFixed(2)}</p>
-                            </div>
-                          </div>
-                          <div className={`font-extrabold text-sm ${net > 0.01 ? 'text-emerald-600' : net < -0.01 ? 'text-rose-600' : 'text-slate-400'}`}>
-                            {net > 0.01 ? `+${net.toFixed(2)}` : net.toFixed(2)} {activeGroup.currency}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-                  <h3 className="text-base font-extrabold">{t.whoPaysWhom}</h3>
-                  {stats.simplifiedTransfers.length === 0 ? (
-                    <div className="p-8 text-center rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-bold">{t.allSettled}</div>
-                  ) : (
-                    <div className="space-y-3">
-                      {stats.simplifiedTransfers.map((tr, idx) => (
-                        <div key={idx} className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex items-center gap-2 text-sm font-bold">
-                            <span className="text-rose-600">{getParticipant(tr.fromId)?.name}</span>
-                            <span>➔</span>
-                            <span className="text-emerald-600">{getParticipant(tr.toId)?.name}</span>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className="font-extrabold">{tr.amount.toFixed(2)} {activeGroup.currency}</span>
-                            <button onClick={() => {
-                              const rec = { id: 's-' + Date.now(), fromId: tr.fromId, toId: tr.toId, amount: tr.amount, date: new Date().toISOString().split('T')[0] };
-                              setGroups(prev => prev.map(g => g.id === activeGroup.id ? { ...g, settlements: [rec, ...g.settlements] } : g));
-                              showToast(t.toasts.settled);
-                            }} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold no-print">{t.markSettled}</button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {activeGroup.settlements.length > 0 && (
-                    <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                      <h4 className="text-xs font-bold text-slate-400">{t.settledHistory}</h4>
-                      {activeGroup.settlements.map(s => (
-                        <div key={s.id} className="text-xs text-slate-500 flex justify-between bg-slate-50 dark:bg-slate-800/40 p-2 rounded-lg">
-                          <span>{getParticipant(s.fromId)?.name} ➔ {getParticipant(s.toId)?.name}</span>
-                          <span className="font-bold text-emerald-600">{s.amount.toFixed(2)} {activeGroup.currency} ({s.date})</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {activeTab === 'analytics' && (
-              <div className="space-y-6">
-                <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-                  <h3 className="text-base font-extrabold">{t.category}</h3>
-                  {Object.keys(t.categories).map(cat => {
-                    const val = stats.categoryTotals[cat] || 0;
-                    const pct = stats.totalSpent > 0 ? (val / stats.totalSpent) * 100 : 0;
-                    return (
-                      <div key={cat} className="space-y-1">
-                        <div className="flex justify-between text-sm font-semibold">
-                          <span>{t.categories[cat]}</span>
-                          <span>{val.toFixed(2)} {activeGroup.currency} ({pct.toFixed(0)}%)</span>
-                        </div>
-                        <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                          <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${pct}%` }} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 no-print">
-                  <button onClick={handleCopySummary} className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">📋 {t.copySummary}</button>
-                  <button onClick={handleExportCSV} className="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">📊 {t.exportCsv}</button>
-                  <button onClick={handleExportJSON} className="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold">💾 {t.exportJson}</button>
-                  <label className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold cursor-pointer">
-                    📂 {t.importJson}<input type="file" accept=".json" onChange={handleImportJSON} className="hidden" />
-                  </label>
-                  <button onClick={() => window.print()} className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold">🖨️ {t.printPdf}</button>
-                </div>
-              </div>
-            )}
-          </main>
-
-          {showGroupModal && (
-            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-              <form onSubmit={handleCreateGroup} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 space-y-4">
-                <h3 className="text-lg font-extrabold">{t.newGroup}</h3>
-                <div>
-                  <label className="block text-xs font-bold mb-1">{t.groupName}</label>
-                  <input type="text" required value={newGroupName} onChange={e => setNewGroupName(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold mb-1">{t.currency}</label>
-                  <select value={newGroupCurrency} onChange={e => setNewGroupCurrency(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
-                    {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setShowGroupModal(false)} className="px-4 py-2 text-sm font-bold text-slate-500">{t.cancel}</button>
-                  <button type="submit" className="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">{t.save}</button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {showExpenseModal && (
-            <ExpenseModal group={activeGroup} initialExpense={editingExpense} t={t} onClose={() => { setShowExpenseModal(false); setEditingExpense(null); }} onSave={handleSaveExpense} />
-          )}
-        </div>
-      );
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2500);
     }
 
-    function ExpenseModal({ group, initialExpense, t, onClose, onSave }) {
-      const [title, setTitle] = useState(initialExpense?.title || '');
-      const [amount, setAmount] = useState(initialExpense ? String(initialExpense.amount) : '');
-      const [category, setCategory] = useState(initialExpense?.category || 'food');
-      const [date, setDate] = useState(initialExpense?.date || new Date().toISOString().split('T')[0]);
-      const [notes, setNotes] = useState(initialExpense?.notes || '');
-      const [isMultiPayer, setIsMultiPayer] = useState(initialExpense ? Object.keys(initialExpense.paidBy).length > 1 : false);
-      const [singlePayerId, setSinglePayerId] = useState(initialExpense ? Object.keys(initialExpense.paidBy)[0] || group.participants[0]?.id : group.participants[0]?.id);
-      const [multiPaidBy, setMultiPaidBy] = useState(() => {
-        const init = {};
-        group.participants.forEach(p => { init[p.id] = initialExpense?.paidBy[p.id] ? String(initialExpense.paidBy[p.id]) : ''; });
-        return init;
-      });
-      const [splitMode, setSplitMode] = useState(initialExpense?.splitMode || 'equal');
-      const [includedIds, setIncludedIds] = useState(initialExpense?.includedIds || group.participants.map(p => p.id));
-      const [splits, setSplits] = useState(() => {
-        const init = {};
-        group.participants.forEach(p => { init[p.id] = initialExpense?.splits[p.id] !== undefined ? String(initialExpense.splits[p.id]) : (splitMode === 'shares' ? '1' : ''); });
-        return init;
-      });
-
-      const numAmount = parseFloat(amount) || 0;
-      const totalMultiPaid = Object.values(multiPaidBy).reduce((s, v) => s + (parseFloat(v) || 0), 0);
-      const totalExact = includedIds.reduce((s, id) => s + (parseFloat(splits[id]) || 0), 0);
-      const totalPct = includedIds.reduce((s, id) => s + (parseFloat(splits[id]) || 0), 0);
-
-      const handleSubmit = (e) => {
-        e.preventDefault();
-        if (!title.trim() || numAmount <= 0 || includedIds.length === 0) return;
-
-        let finalPaidBy = {};
-        if (!isMultiPayer) finalPaidBy[singlePayerId] = numAmount;
-        else {
-          if (Math.abs(totalMultiPaid - numAmount) > 0.05) return alert(`${t.remaining}: ${(numAmount - totalMultiPaid).toFixed(2)}`);
-          Object.entries(multiPaidBy).forEach(([pid, val]) => { if ((parseFloat(val) || 0) > 0) finalPaidBy[pid] = parseFloat(val); });
-        }
-
-        if (splitMode === 'exact' && Math.abs(totalExact - numAmount) > 0.05) return alert(`${t.remaining}: ${(numAmount - totalExact).toFixed(2)}`);
-        if (splitMode === 'percentage' && Math.abs(totalPct - 100) > 0.1) return alert(`${t.totalPercent}: ${totalPct.toFixed(1)}% / 100%`);
-
-        const numericSplits = {};
-        includedIds.forEach(id => { numericSplits[id] = parseFloat(splits[id]) || (splitMode === 'shares' ? 1 : 0); });
-
-        onSave({ id: initialExpense?.id || 'exp-' + Date.now(), title: title.trim(), amount: numAmount, paidBy: finalPaidBy, splitMode, splits: numericSplits, includedIds, category, date, notes: notes.trim() || undefined });
-      };
-
-      return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 my-8">
-            <h3 className="text-lg font-extrabold">{initialExpense ? t.editExpense : t.addExpense}</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold mb-1">{t.title}</label>
-                <input type="text" required value={title} onChange={e => setTitle(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold mb-1">{t.amount} ({group.currency})</label>
-                <input type="number" step="0.01" min="0.01" required value={amount} onChange={e => setAmount(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold mb-1">{t.category}</label>
-                <select value={category} onChange={e => setCategory(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
-                  {Object.keys(t.categories).map(c => <option key={c} value={c}>{t.categories[c]}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold mb-1">{t.date}</label>
-                <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold">{t.paidBy}</span>
-                <button type="button" onClick={() => setIsMultiPayer(!isMultiPayer)} className="text-xs font-bold text-indigo-600">{isMultiPayer ? t.singlePayer : t.multiPayer}</button>
-              </div>
-              {!isMultiPayer ? (
-                <select value={singlePayerId} onChange={e => setSinglePayerId(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
-                  {group.participants.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-              ) : (
-                <div className="space-y-2">
-                  {group.participants.map(p => (
-                    <div key={p.id} className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold">{p.name}</span>
-                      <input type="number" step="0.01" placeholder="0.00" value={multiPaidBy[p.id] || ''} onChange={e => setMultiPaidBy({ ...multiPaidBy, [p.id]: e.target.value })} className="w-28 px-2 py-1 text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
-                    </div>
-                  ))}
-                  <p className={`text-xs font-bold ${Math.abs(numAmount - totalMultiPaid) < 0.05 ? 'text-emerald-600' : 'text-rose-500'}`}>{t.remaining}: {(numAmount - totalMultiPaid).toFixed(2)} {group.currency}</p>
-                </div>
-              )}
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-3">
-              <label className="block text-xs font-bold">{t.splitMethod}</label>
-              <div className="grid grid-cols-4 gap-1.5">
-                {['equal', 'exact', 'percentage', 'shares'].map(mode => (
-                  <button key={mode} type="button" onClick={() => {
-                    setSplitMode(mode);
-                    if (mode === 'shares') {
-                      const updated = { ...splits };
-                      group.participants.forEach(p => { if (!updated[p.id]) updated[p.id] = '1'; });
-                      setSplits(updated);
-                    }
-                  }} className={`py-1.5 px-2 rounded-lg text-xs font-bold transition ${splitMode === mode ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
-                    {t[mode]}
-                  </button>
-                ))}
-              </div>
-
-              <div className="space-y-2 pt-1">
-                {group.participants.map(p => {
-                  const isIncluded = includedIds.includes(p.id);
-                  return (
-                    <div key={p.id} className="flex items-center justify-between gap-2">
-                      <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                        <input type="checkbox" checked={isIncluded} onChange={e => {
-                          if (e.target.checked) setIncludedIds([...includedIds, p.id]);
-                          else if (includedIds.length > 1) setIncludedIds(includedIds.filter(id => id !== p.id));
-                        }} className="rounded text-indigo-600" />
-                        <span>{p.name}</span>
-                      </label>
-                      {isIncluded && splitMode === 'equal' && (
-                        <span className="text-xs font-bold text-slate-500">{(numAmount / (includedIds.length || 1)).toFixed(2)} {group.currency}</span>
-                      )}
-                      {isIncluded && splitMode !== 'equal' && (
-                        <div className="flex items-center gap-1">
-                          <input type="number" step="0.01" value={splits[p.id] || ''} onChange={e => setSplits({ ...splits, [p.id]: e.target.value })} placeholder={splitMode === 'shares' ? '1' : '0'} className="w-24 px-2 py-1 text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
-                          <span className="text-xs font-bold w-6">{splitMode === 'percentage' ? '%' : splitMode === 'shares' ? 'x' : group.currency}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {splitMode === 'exact' && <p className={`text-xs font-bold ${Math.abs(numAmount - totalExact) < 0.05 ? 'text-emerald-600' : 'text-rose-500'}`}>{t.remaining}: {(numAmount - totalExact).toFixed(2)} {group.currency}</p>}
-              {splitMode === 'percentage' && <p className={`text-xs font-bold ${Math.abs(100 - totalPct) < 0.1 ? 'text-emerald-600' : 'text-rose-500'}`}>{t.totalPercent}: {totalPct.toFixed(1)}% / 100%</p>}
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1">{t.notes}</label>
-              <input type="text" value={notes} onChange={e => setNotes(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none text-sm" />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-bold text-slate-500">{t.cancel}</button>
-              <button type="submit" className="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">{t.save}</button>
-            </div>
-          </form>
-        </div>
-      );
+    function getActiveGroup() {
+      return state.groups.find(g => g.id === state.activeGroupId) || state.groups[0];
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
-</body>
-</html>
+    function applyThemeAndLang() {
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = state.lang;
+      document.documentElement.classList.toggle('dark', state.dark);
+      const t = I18N[state.lang];
+      document.getElementById('lang-btn').textContent = state.lang === 'ar' ? 'English' : 'العربية';
+      document.getElementById('theme-btn').textContent = state.dark ? '☀️' : '🌙';
+      document.getElementById('t-tagline').textContent = t.tagline;
+      document.getElementById('t-reset').textContent = t.reset;
+      document.getElementById('t-new-group').textContent = t.newGroup;
+      document.getElementById('t-add-person').textContent = t.addPerson;
+      document.getElementById('new-participant-input').placeholder = t.personPlaceholder;
+      document.getElementById('t-total-spent').textContent = t.totalSpent;
+      document.getElementById('t-avg-person').textContent = t.avgPerson;
+      document.getElementById('t-tx-count').textContent = t.txCount;
+      document.getElementById('tab-expenses').textContent = t.expenses;
+      document.getElementById('tab-balances').textContent = t.balances;
+      document.getElementById('tab-analytics').textContent = t.analytics;
+      document.getElementById('t-add-expense').textContent = t.addExpense;
+    }
+
+    function toggleLang() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); applyThemeAndLang(); renderAll(); }
+    function toggleTheme() { state.dark = !state.dark; saveState(); applyThemeAndLang(); }
+    function resetSample() { if (confirm(I18N[state.lang].confirmDelete)) { state.groups = getSampleGroups(); state.activeGroupId = state.groups[0].id; saveState(); renderAll(); } }
+
+    function calcStats(grp) {
+      const paidMap = {}, shareMap = {}, netMap = {};
+      const catTotals = { food: 0, transport: 0, stay: 0, bills: 0, entertainment: 0, other: 0 };
+      grp.participants.forEach(p => { paidMap[p.id] = 0; shareMap[p.id] = 0; netMap[p.id] = 0; });
+      let total = 0;
+
+      grp.expenses.forEach(exp => {
+        total += exp.amount;
+        catTotals[exp.category] = (catTotals[exp.category] || 0) + exp.amount;
+        Object.entries(exp.paidBy).forEach(([pid, amt]) => { if (paidMap[pid] !== undefined) paidMap[pid] += Number(amt); });
+        const active = exp.includedIds || [];
+        if (active.length > 0) {
+          if (exp.splitMode === 'equal') {
+            active.forEach(id => { if (shareMap[id] !== undefined) shareMap[id] += exp.amount / active.length; });
+          } else if (exp.splitMode === 'exact') {
+            active.forEach(id => { if (shareMap[id] !== undefined) shareMap[id] += Number(exp.splits[id] || 0); });
+          } else if (exp.splitMode === 'percentage') {
+            active.forEach(id => { if (shareMap[id] !== undefined) shareMap[id] += (exp.amount * Number(exp.splits[id] || 0)) / 
