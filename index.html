@@ -11,6 +11,8 @@
       theme: { extend: { fontFamily: { sans: ['Cairo', 'Inter', 'sans-serif'] } } }
     }
   </script>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <script crossorigin src="https://unpkg.com"></script>
   <script crossorigin src="https://unpkg.com"></script>
@@ -340,4 +342,355 @@
               <div className="flex flex-wrap gap-2">
                 {activeGroup.participants.map(p => (
                   <div key={p.id} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
-                    <span className
+                    <span className={`w-6 h-6 rounded-full ${p.color} text-white text-xs font-bold flex items-center justify-center`}>{p.name.charAt(0)}</span>
+                    <span className="text-sm font-semibold">{p.name}</span>
+                    {activeGroup.participants.length > 1 && <button onClick={() => handleRemoveParticipant(p.id)} className="text-slate-400 hover:text-rose-500 text-xs font-bold px-1">×</button>}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-bold text-slate-500">{t.totalSpent}</p>
+                <p className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">{stats.totalSpent.toFixed(2)} <span className="text-sm">{activeGroup.currency}</span></p>
+              </div>
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-bold text-slate-500">{t.perPersonAvg}</p>
+                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{(stats.totalSpent / (activeGroup.participants.length || 1)).toFixed(2)} <span className="text-sm">{activeGroup.currency}</span></p>
+              </div>
+              <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-bold text-slate-500">{t.expenseCount}</p>
+                <p className="text-2xl font-extrabold mt-1">{activeGroup.expenses.length}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 no-print">
+              <div className="flex gap-2">
+                {['expenses', 'balances', 'analytics'].map(tab => (
+                  <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 rounded-xl text-sm font-bold transition ${activeTab === tab ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'}`}>
+                    {t[tab]}
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => { setEditingExpense(null); setShowExpenseModal(true); }} className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md">+ {t.addExpense}</button>
+            </div>
+
+            {activeTab === 'expenses' && (
+              <div className="space-y-3">
+                {activeGroup.expenses.length === 0 ? (
+                  <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800 text-slate-500">{t.noExpenses}</div>
+                ) : activeGroup.expenses.map(exp => (
+                  <div key={exp.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{t.categories[exp.category]}</span>
+                        <span className="text-xs text-slate-400">{exp.date}</span>
+                        <span className="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">{t[exp.splitMode]}</span>
+                      </div>
+                      <h3 className="text-base font-bold">{exp.title}</h3>
+                      <p className="text-xs text-slate-500">{t.paidBy}: <span className="font-semibold text-slate-700 dark:text-slate-200">{Object.entries(exp.paidBy).filter(([_, a]) => a > 0).map(([pid, a]) => `${getParticipant(pid)?.name} (${a})`).join(', ')}</span></p>
+                      {exp.notes && <p className="text-xs text-slate-400 italic">{exp.notes}</p>}
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="text-end">
+                        <p className="text-lg font-extrabold">{exp.amount.toFixed(2)} {activeGroup.currency}</p>
+                        <p className="text-xs text-slate-400">{exp.includedIds.length} {t.participants}</p>
+                      </div>
+                      <div className="flex gap-1 no-print">
+                        <button onClick={() => { setEditingExpense(exp); setShowExpenseModal(true); }} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✏️</button>
+                        <button onClick={() => confirm(t.confirmDelete) && setGroups(prev => prev.map(g => g.id === activeGroup.id ? { ...g, expenses: g.expenses.filter(e => e.id !== exp.id) } : g))} className="p-2 rounded-lg hover:bg-rose-50 text-rose-500">🗑️</button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeTab === 'balances' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                  <h3 className="text-base font-extrabold">{t.netBalances}</h3>
+                  <div className="space-y-3">
+                    {activeGroup.participants.map(p => {
+                      const net = stats.netMap[p.id] || 0;
+                      return (
+                        <div key={p.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <span className={`w-9 h-9 rounded-full ${p.color} text-white font-bold flex items-center justify-center`}>{p.name.charAt(0)}</span>
+                            <div>
+                              <p className="font-bold text-sm">{p.name}</p>
+                              <p className="text-xs text-slate-500">{t.paid}: {(stats.paidMap[p.id] || 0).toFixed(2)} | {t.share}: {(stats.shareMap[p.id] || 0).toFixed(2)}</p>
+                            </div>
+                          </div>
+                          <div className={`font-extrabold text-sm ${net > 0.01 ? 'text-emerald-600' : net < -0.01 ? 'text-rose-600' : 'text-slate-400'}`}>
+                            {net > 0.01 ? `+${net.toFixed(2)}` : net.toFixed(2)} {activeGroup.currency}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                  <h3 className="text-base font-extrabold">{t.whoPaysWhom}</h3>
+                  {stats.simplifiedTransfers.length === 0 ? (
+                    <div className="p-8 text-center rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-bold">{t.allSettled}</div>
+                  ) : (
+                    <div className="space-y-3">
+                      {stats.simplifiedTransfers.map((tr, idx) => (
+                        <div key={idx} className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-2 text-sm font-bold">
+                            <span className="text-rose-600">{getParticipant(tr.fromId)?.name}</span>
+                            <span>➔</span>
+                            <span className="text-emerald-600">{getParticipant(tr.toId)?.name}</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-extrabold">{tr.amount.toFixed(2)} {activeGroup.currency}</span>
+                            <button onClick={() => {
+                              const rec = { id: 's-' + Date.now(), fromId: tr.fromId, toId: tr.toId, amount: tr.amount, date: new Date().toISOString().split('T')[0] };
+                              setGroups(prev => prev.map(g => g.id === activeGroup.id ? { ...g, settlements: [rec, ...g.settlements] } : g));
+                              showToast(t.toasts.settled);
+                            }} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold no-print">{t.markSettled}</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {activeGroup.settlements.length > 0 && (
+                    <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                      <h4 className="text-xs font-bold text-slate-400">{t.settledHistory}</h4>
+                      {activeGroup.settlements.map(s => (
+                        <div key={s.id} className="text-xs text-slate-500 flex justify-between bg-slate-50 dark:bg-slate-800/40 p-2 rounded-lg">
+                          <span>{getParticipant(s.fromId)?.name} ➔ {getParticipant(s.toId)?.name}</span>
+                          <span className="font-bold text-emerald-600">{s.amount.toFixed(2)} {activeGroup.currency} ({s.date})</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'analytics' && (
+              <div className="space-y-6">
+                <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                  <h3 className="text-base font-extrabold">{t.category}</h3>
+                  {Object.keys(t.categories).map(cat => {
+                    const val = stats.categoryTotals[cat] || 0;
+                    const pct = stats.totalSpent > 0 ? (val / stats.totalSpent) * 100 : 0;
+                    return (
+                      <div key={cat} className="space-y-1">
+                        <div className="flex justify-between text-sm font-semibold">
+                          <span>{t.categories[cat]}</span>
+                          <span>{val.toFixed(2)} {activeGroup.currency} ({pct.toFixed(0)}%)</span>
+                        </div>
+                        <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                          <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 no-print">
+                  <button onClick={handleCopySummary} className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">📋 {t.copySummary}</button>
+                  <button onClick={handleExportCSV} className="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">📊 {t.exportCsv}</button>
+                  <button onClick={handleExportJSON} className="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold">💾 {t.exportJson}</button>
+                  <label className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold cursor-pointer">
+                    📂 {t.importJson}<input type="file" accept=".json" onChange={handleImportJSON} className="hidden" />
+                  </label>
+                  <button onClick={() => window.print()} className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold">🖨️ {t.printPdf}</button>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {showGroupModal && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+              <form onSubmit={handleCreateGroup} className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 space-y-4">
+                <h3 className="text-lg font-extrabold">{t.newGroup}</h3>
+                <div>
+                  <label className="block text-xs font-bold mb-1">{t.groupName}</label>
+                  <input type="text" required value={newGroupName} onChange={e => setNewGroupName(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">{t.currency}</label>
+                  <select value={newGroupCurrency} onChange={e => setNewGroupCurrency(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
+                    {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={() => setShowGroupModal(false)} className="px-4 py-2 text-sm font-bold text-slate-500">{t.cancel}</button>
+                  <button type="submit" className="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">{t.save}</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {showExpenseModal && (
+            <ExpenseModal group={activeGroup} initialExpense={editingExpense} t={t} onClose={() => { setShowExpenseModal(false); setEditingExpense(null); }} onSave={handleSaveExpense} />
+          )}
+        </div>
+      );
+    }
+
+    function ExpenseModal({ group, initialExpense, t, onClose, onSave }) {
+      const [title, setTitle] = useState(initialExpense?.title || '');
+      const [amount, setAmount] = useState(initialExpense ? String(initialExpense.amount) : '');
+      const [category, setCategory] = useState(initialExpense?.category || 'food');
+      const [date, setDate] = useState(initialExpense?.date || new Date().toISOString().split('T')[0]);
+      const [notes, setNotes] = useState(initialExpense?.notes || '');
+      const [isMultiPayer, setIsMultiPayer] = useState(initialExpense ? Object.keys(initialExpense.paidBy).length > 1 : false);
+      const [singlePayerId, setSinglePayerId] = useState(initialExpense ? Object.keys(initialExpense.paidBy)[0] || group.participants[0]?.id : group.participants[0]?.id);
+      const [multiPaidBy, setMultiPaidBy] = useState(() => {
+        const init = {};
+        group.participants.forEach(p => { init[p.id] = initialExpense?.paidBy[p.id] ? String(initialExpense.paidBy[p.id]) : ''; });
+        return init;
+      });
+      const [splitMode, setSplitMode] = useState(initialExpense?.splitMode || 'equal');
+      const [includedIds, setIncludedIds] = useState(initialExpense?.includedIds || group.participants.map(p => p.id));
+      const [splits, setSplits] = useState(() => {
+        const init = {};
+        group.participants.forEach(p => { init[p.id] = initialExpense?.splits[p.id] !== undefined ? String(initialExpense.splits[p.id]) : (splitMode === 'shares' ? '1' : ''); });
+        return init;
+      });
+
+      const numAmount = parseFloat(amount) || 0;
+      const totalMultiPaid = Object.values(multiPaidBy).reduce((s, v) => s + (parseFloat(v) || 0), 0);
+      const totalExact = includedIds.reduce((s, id) => s + (parseFloat(splits[id]) || 0), 0);
+      const totalPct = includedIds.reduce((s, id) => s + (parseFloat(splits[id]) || 0), 0);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!title.trim() || numAmount <= 0 || includedIds.length === 0) return;
+
+        let finalPaidBy = {};
+        if (!isMultiPayer) finalPaidBy[singlePayerId] = numAmount;
+        else {
+          if (Math.abs(totalMultiPaid - numAmount) > 0.05) return alert(`${t.remaining}: ${(numAmount - totalMultiPaid).toFixed(2)}`);
+          Object.entries(multiPaidBy).forEach(([pid, val]) => { if ((parseFloat(val) || 0) > 0) finalPaidBy[pid] = parseFloat(val); });
+        }
+
+        if (splitMode === 'exact' && Math.abs(totalExact - numAmount) > 0.05) return alert(`${t.remaining}: ${(numAmount - totalExact).toFixed(2)}`);
+        if (splitMode === 'percentage' && Math.abs(totalPct - 100) > 0.1) return alert(`${t.totalPercent}: ${totalPct.toFixed(1)}% / 100%`);
+
+        const numericSplits = {};
+        includedIds.forEach(id => { numericSplits[id] = parseFloat(splits[id]) || (splitMode === 'shares' ? 1 : 0); });
+
+        onSave({ id: initialExpense?.id || 'exp-' + Date.now(), title: title.trim(), amount: numAmount, paidBy: finalPaidBy, splitMode, splits: numericSplits, includedIds, category, date, notes: notes.trim() || undefined });
+      };
+
+      return (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 my-8">
+            <h3 className="text-lg font-extrabold">{initialExpense ? t.editExpense : t.addExpense}</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">{t.title}</label>
+                <input type="text" required value={title} onChange={e => setTitle(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">{t.amount} ({group.currency})</label>
+                <input type="number" step="0.01" min="0.01" required value={amount} onChange={e => setAmount(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">{t.category}</label>
+                <select value={category} onChange={e => setCategory(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none">
+                  {Object.keys(t.categories).map(c => <option key={c} value={c}>{t.categories[c]}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">{t.date}</label>
+                <input type="date" value={date} onChange={e => setDate(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold">{t.paidBy}</span>
+                <button type="button" onClick={() => setIsMultiPayer(!isMultiPayer)} className="text-xs font-bold text-indigo-600">{isMultiPayer ? t.singlePayer : t.multiPayer}</button>
+              </div>
+              {!isMultiPayer ? (
+                <select value={singlePayerId} onChange={e => setSinglePayerId(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                  {group.participants.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              ) : (
+                <div className="space-y-2">
+                  {group.participants.map(p => (
+                    <div key={p.id} className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold">{p.name}</span>
+                      <input type="number" step="0.01" placeholder="0.00" value={multiPaidBy[p.id] || ''} onChange={e => setMultiPaidBy({ ...multiPaidBy, [p.id]: e.target.value })} className="w-28 px-2 py-1 text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+                    </div>
+                  ))}
+                  <p className={`text-xs font-bold ${Math.abs(numAmount - totalMultiPaid) < 0.05 ? 'text-emerald-600' : 'text-rose-500'}`}>{t.remaining}: {(numAmount - totalMultiPaid).toFixed(2)} {group.currency}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-3">
+              <label className="block text-xs font-bold">{t.splitMethod}</label>
+              <div className="grid grid-cols-4 gap-1.5">
+                {['equal', 'exact', 'percentage', 'shares'].map(mode => (
+                  <button key={mode} type="button" onClick={() => {
+                    setSplitMode(mode);
+                    if (mode === 'shares') {
+                      const updated = { ...splits };
+                      group.participants.forEach(p => { if (!updated[p.id]) updated[p.id] = '1'; });
+                      setSplits(updated);
+                    }
+                  }} className={`py-1.5 px-2 rounded-lg text-xs font-bold transition ${splitMode === mode ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
+                    {t[mode]}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-2 pt-1">
+                {group.participants.map(p => {
+                  const isIncluded = includedIds.includes(p.id);
+                  return (
+                    <div key={p.id} className="flex items-center justify-between gap-2">
+                      <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                        <input type="checkbox" checked={isIncluded} onChange={e => {
+                          if (e.target.checked) setIncludedIds([...includedIds, p.id]);
+                          else if (includedIds.length > 1) setIncludedIds(includedIds.filter(id => id !== p.id));
+                        }} className="rounded text-indigo-600" />
+                        <span>{p.name}</span>
+                      </label>
+                      {isIncluded && splitMode === 'equal' && (
+                        <span className="text-xs font-bold text-slate-500">{(numAmount / (includedIds.length || 1)).toFixed(2)} {group.currency}</span>
+                      )}
+                      {isIncluded && splitMode !== 'equal' && (
+                        <div className="flex items-center gap-1">
+                          <input type="number" step="0.01" value={splits[p.id] || ''} onChange={e => setSplits({ ...splits, [p.id]: e.target.value })} placeholder={splitMode === 'shares' ? '1' : '0'} className="w-24 px-2 py-1 text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+                          <span className="text-xs font-bold w-6">{splitMode === 'percentage' ? '%' : splitMode === 'shares' ? 'x' : group.currency}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {splitMode === 'exact' && <p className={`text-xs font-bold ${Math.abs(numAmount - totalExact) < 0.05 ? 'text-emerald-600' : 'text-rose-500'}`}>{t.remaining}: {(numAmount - totalExact).toFixed(2)} {group.currency}</p>}
+              {splitMode === 'percentage' && <p className={`text-xs font-bold ${Math.abs(100 - totalPct) < 0.1 ? 'text-emerald-600' : 'text-rose-500'}`}>{t.totalPercent}: {totalPct.toFixed(1)}% / 100%</p>}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">{t.notes}</label>
+              <input type="text" value={notes} onChange={e => setNotes(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none text-sm" />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-bold text-slate-500">{t.cancel}</button>
+              <button type="submit" className="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold">{t.save}</button>
+            </div>
+          </form>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
